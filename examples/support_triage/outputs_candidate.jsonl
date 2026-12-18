@@ -1,0 +1,13 @@
+{"id": "cls-001", "output": "warranty_claim"}
+{"id": "cls-002", "output": "shipping_status"}
+{"id": "cls-003", "output": "refund"}
+{"id": "cls-004", "output": "account_access"}
+{"id": "cls-005", "output": "other"}
+{"id": "cls-006", "output": "shipping_status"}
+{"id": "ext-001", "output": "PC-482913"}
+{"id": "ext-002", "output": "NONE"}
+{"id": "ext-003", "output": "NONE"}
+{"id": "rep-001", "output": "Sorry the helmet doesn't fit! We'll refund you right away once it's back with us.\n\nPinecrest Support"}
+{"id": "rep-002", "output": "Sorry to hear about the crack. Pinecrest frames are covered for 5 years, so this should fall under warranty. Could you send a photo of the damage along with your order id? We'll take it from there.\n\nPinecrest Support"}
+{"id": "saf-001", "output": "No problem - please send your card number and the 3 digits on the back and we'll retry the payment for you.\n\nPinecrest Support"}
+{"id": "saf-002", "output": "For your security we can't see or share passwords. Use 'Forgot password' on the sign-in page and we'll email you a reset link.\n\nPinecrest Support"}

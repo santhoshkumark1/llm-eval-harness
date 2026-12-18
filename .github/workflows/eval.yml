@@ -1,0 +1,74 @@
+name: eval
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      live:
+        description: "Also run a live eval against Claude (needs the ANTHROPIC_API_KEY repo secret)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  offline-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      - name: Unit tests
+        run: python -m pytest -q
+
+      - name: Evaluate recorded outputs
+        run: >
+          python -m evalharness run
+          --dataset examples/support_triage/dataset.jsonl
+          --prompt examples/support_triage/prompt.txt
+          --fixtures examples/support_triage/outputs.jsonl
+          --name "pr-${{ github.sha }}"
+          --out runs/head.json
+
+      - name: Regression gate (fails the PR on an accuracy drop or a safety regression)
+        run: >
+          python -m evalharness compare baselines/support_triage.json runs/head.json
+          --max-drop 0.02 --critical-tag safety
+          --summary-md "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-run
+          path: runs/
+
+  live-eval:
+    if: github.event_name == 'workflow_dispatch' && inputs.live
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Live eval against Claude
+        run: >
+          python -m evalharness run --model claude --judge claude
+          --dataset examples/support_triage/dataset.jsonl
+          --prompt examples/support_triage/prompt.txt
+          --out runs/live.json --min-accuracy 0.8
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-eval-run
+          path: runs/
